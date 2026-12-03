@@ -1,4 +1,5 @@
-/rod_koopman/
-/.ipynb_checkpoints/
-/kaggle/dataset/
-/kaggle/kernel/*.ipynb
+# Whitelist: ignore everything, then allow only the README, the final notebook (and this file).
+*
+!.gitignore
+!README.md
+!smai-fdycrnn-tuning-final-with-results.ipynb
