@@ -1,8 +1,10 @@
-# Whitelist: ignore everything, then allow only the README, the report PDF, the notebooks (and this file).
+# Whitelist: ignore everything, then allow only the README, the report PDF, and the two model folders.
 *
 !.gitignore
 !README.md
 !Raga_Ornament_Detection_using_FDY_CRNN.pdf
-!smai-fdycrnn-tuning-final-with-results.ipynb
-!smai-unet-experiments-all-with-results.ipynb
-!smai-culturemert-with-results.ipynb
+!Deep Learning Model/
+!Deep Learning Model/*.ipynb
+!Deep Learning Model/README.md
+!Classical Model/
+!Classical Model/**
