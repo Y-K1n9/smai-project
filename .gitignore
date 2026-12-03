@@ -1,5 +1,6 @@
-# Whitelist: ignore everything, then allow only the README, the final notebook (and this file).
+# Whitelist: ignore everything, then allow only the README, the report PDF, the final notebook (and this file).
 *
 !.gitignore
 !README.md
+!Raga_Ornament_Detection_using_FDY_CRNN.pdf
 !smai-fdycrnn-tuning-final-with-results.ipynb
