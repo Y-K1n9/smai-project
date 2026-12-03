@@ -54,3 +54,52 @@ Each model notebook goes from the cache to the results, can resume after a Kaggl
 - **16b. Ablation**: the same network without the frequency-dependent filters, to see what they add.
 - **16c. Grad-CAM**: heat maps that show which parts of the spectrogram each model looks at.
 - **Notes**: the choices and settings (post-processing, training, input, environment variables).
+
+## Attention Residual U-Net notebook's sections:
+
+- **1. GPU runtime check**: checks that a GPU is available.
+- **2. Load the cached features and labels**: loads the cache made by the data-prep notebook (CQT, pitch contour and labels of every recording, 7 classes).
+- **2b. The experiment splits**: decides which recordings are used for training, validation and testing in each of the 9 experiments.
+- **2c. Which experiment to tune on**: chooses the experiment used to compare settings (one where every class appears in the validation set).
+- **3. Remove silence**: cuts out leading and ending silence portions from each recording.
+- **4. Input image and normalisation**: builds the 2-channel input: the CQT and the pitch contour drawn on it, shifted so that every singer's base note (Sa) sits at the same height.
+- **5. Cutting every recording into 10-second segments**: splits recordings into equal pieces, moving a cut so that an ornament is not chopped in half.
+- **6. Loss: cross-entropy and focal loss**: the loss function the network tries to lower while training; focal loss pays extra attention to frames the model finds hard.
+- **7. Evaluation metrics**: how we score a model, with segment and frame scores (precision, recall, F1, IoU).
+- **7b. The collar metric of the ED-TCN baseline**: the same scoring (with the 200 ms tolerance) as the ED-TCN baseline, so that the models can be compared fairly.
+- **8. Model: Attention Residual U-Net**: the network itself: a U-shaped network with residual blocks and attention gates that gives 7 scores per time step.
+- **9. Data augmentation: elastic deformations**: randomly stretches and bends the training examples in time and pitch so the model sees more variety.
+- **9b. The augmentation of the ED-TCN baseline**: the baseline's own trick: an extra copy of the segments with the Murkiornament, with some frequency bands blanked out.
+- **10. Overlap-tile strategy**: how a recording of any length is predicted in overlapping pieces and stitched back together.
+- **11. Decoding: watershed and argmax**: two ways to convert class confidences into final ornament labels (pick the most likely class, or form clean segments).
+- **11b. Metrics logged every epoch**: the scores that are printed after every training round to follow progress.
+- **12. Training of one trial**: the training loop: feed batches, compute the loss, update the weights, keep the best round on validation.
+- **13. Search space and study**: the settings that Optuna tried (depth, width, dropout, weight decay, learning-rate schedule); the search itself is not run in this notebook.
+- **14. The configuration**: the best setting found by that search, written down and used for everything below.
+- **15. The ED-TCN baseline next to ours and the ground truth**: plots of ED-TCN, our model and the true labels on a few test recordings.
+- **16. All 9 experiments**: the chosen setting trained from scratch and tested on each of the 9 experiments, giving one score per experiment.
+- **Notes**: seeds and where the outputs are saved.
+
+## CultureMERT notebook's sections:
+
+- **1. GPU runtime check**: checks that a GPU is available.
+- **2. Load the cached features and labels**: loads the cache made by the data-prep notebook (pitch contour and labels of every recording, 7 classes).
+- **2b. The experiment splits**: decides which recordings are used for training, validation and testing in each of the 9 experiments.
+- **2c. Which experiment to tune on**: chooses the experiment used to compare settings (one where every class appears in the validation set).
+- **3. Remove silence**: cuts out leading and ending silence portions from each recording.
+- **4. Input: the waveform at 24 kHz and the pitch classes**: reads every recording as a raw 24 kHz waveform, and turns the pitch contour into semitone classes for the helper task.
+- **5. Cutting every recording into 10-second segments**: splits recordings into equal pieces, moving a cut so that an ornament is not chopped in half.
+- **6. Losses of MERTech**: the training losses: one for the ornament classes, plus helper losses for pitch and for the start of an ornament.
+- **7. Evaluation metrics**: how we score a model, with segment and frame scores (precision, recall, F1, IoU).
+- **7b. The collar metric of the ED-TCN baseline**: the same scoring (with the 200 ms tolerance) as the ED-TCN baseline, so that the models can be compared fairly.
+- **8. Model: SSLNet on CultureMERT-TA-95M**: the network itself: the pretrained CultureMERT music model, fine-tuned, with heads for the ornament class, the pitch and the ornament start.
+- **10. Overlap-tile strategy**: how a recording of any length is predicted in overlapping pieces and stitched back together.
+- **11. Decoding: watershed and argmax**: two ways to convert class confidences into final ornament labels (pick the most likely class, or form clean segments).
+- **11b. Metrics logged every epoch**: the scores that are printed after every training round to follow progress.
+- **Training**: the training loop: batches of 10-s waveforms, update the weights, keep the best round on validation.
+- **13. Search space and study**: the small Optuna search over the learning rate, a two-step fine-tuning option and the weight of the helper losses.
+- **14. Results: every trial, the top 3, and the choice**: all trials compared on validation data, and the setting we pick.
+- **14b. Long run of the chosen configuration**: the chosen setting trained again for many more epochs, kept only if it is not worse on validation.
+- **15. Final: the chosen configuration on the test recordings**: the picked model is scored once on the test recordings of experiment 1.
+- **16. All 9 experiments**: the chosen setting run on experiments 2-9, giving one score per experiment.
+- **Notes**: the model and training code follow MERTech, how we differ from it, and the seeds.
